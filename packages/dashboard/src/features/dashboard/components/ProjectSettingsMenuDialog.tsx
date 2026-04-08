@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Cpu, HardDrive, Plug, RefreshCw, Settings } from 'lucide-react';
 import {
@@ -49,6 +50,7 @@ const INFO_FIELD_CLASS =
   'flex h-8 w-full items-center rounded border border-[var(--alpha-12)] bg-[var(--alpha-4)] px-2.5 text-sm leading-5 text-foreground';
 
 export default function ProjectSettingsMenuDialog() {
+  const { t } = useTranslation();
   const host = useDashboardHost();
   const isCloudHostingMode = useIsCloudHostingMode();
   const { isSettingsDialogOpen, settingsDefaultTab, closeSettingsDialog } = useModal();
@@ -79,10 +81,10 @@ export default function ProjectSettingsMenuDialog() {
 
   const sectionTitle =
     activeTab === 'connect'
-      ? 'Connect Project'
+      ? t('settings.connect')
       : activeTab === 'compute'
-        ? 'Compute & Disk'
-        : 'Project Information';
+        ? t('settings.compute')
+        : t('settings.project_info');
   const isProjectNameDirty = projectName !== projectNameInitialValue;
   const showProjectNameActions =
     isCloud && activeTab === 'info' && (isProjectNameFocused || isProjectNameDirty);
@@ -131,7 +133,7 @@ export default function ProjectSettingsMenuDialog() {
         setSelectedInstanceType(null);
       } catch (error) {
         showToast(
-          error instanceof Error ? error.message : 'Failed to load compute options',
+          error instanceof Error ? error.message : t('database.failed_to_load_tables'),
           'error'
         );
       }
@@ -202,10 +204,10 @@ export default function ProjectSettingsMenuDialog() {
 
   const handleDeleteProject = async () => {
     const confirmed = await confirm({
-      title: 'Delete Project',
-      description: 'Are you certain you wish to remove this project? This action is irreversible.',
-      confirmText: 'Delete Project',
-      cancelText: 'Cancel',
+      title: t('settings.delete_project'),
+      description: t('settings.delete_confirm'),
+      confirmText: t('settings.delete_project'),
+      cancelText: t('common.cancel'),
       destructive: true,
     });
 
@@ -217,7 +219,7 @@ export default function ProjectSettingsMenuDialog() {
       try {
         await host.onDeleteProject();
       } catch (error) {
-        showToast(error instanceof Error ? error.message : 'Failed to delete project', 'error');
+        showToast(error instanceof Error ? error.message : t('settings.delete_project'), 'error');
       }
       return;
     }
@@ -231,7 +233,7 @@ export default function ProjectSettingsMenuDialog() {
       } catch (error) {
         setIsUpdatingVersion(false);
         showToast(
-          error instanceof Error ? error.message : 'Failed to update project version',
+          error instanceof Error ? error.message : t('settings.upgrading'),
           'error'
         );
       }
@@ -256,7 +258,7 @@ export default function ProjectSettingsMenuDialog() {
         await host.onRenameProject(nextProjectName);
       } catch (error) {
         showToast(
-          error instanceof Error ? error.message : 'Failed to update project name',
+          error instanceof Error ? error.message : t('common.error'),
           'error'
         );
         return;
@@ -277,11 +279,10 @@ export default function ProjectSettingsMenuDialog() {
 
   const handleRotateApiKey = async () => {
     const confirmed = await confirm({
-      title: 'Rotate API Key',
-      description:
-        'This will generate a new API key. The current key will remain valid for 24 hours to allow for a smooth transition. This action cannot be undone.',
-      confirmText: 'Rotate Key',
-      cancelText: 'Cancel',
+      title: t('settings.rotate_key'),
+      description: t('settings.rotate_key_desc'),
+      confirmText: t('settings.rotate'),
+      cancelText: t('common.cancel'),
       destructive: true,
     });
 
@@ -294,11 +295,11 @@ export default function ProjectSettingsMenuDialog() {
       const result = await metadataService.rotateApiKey(24);
       queryClient.setQueryData(['metadata', 'apiKey'], result.apiKey);
       showToast(
-        'API key rotated successfully. The old key will remain valid for 24 hours.',
+        t('settings.rotate_success'),
         'success'
       );
     } catch {
-      showToast('Failed to rotate API key. Please try again.', 'error');
+      showToast(t('common.error'), 'error');
     } finally {
       setIsRotatingApiKey(false);
     }
@@ -315,7 +316,7 @@ export default function ProjectSettingsMenuDialog() {
 
     setIsChangingInstanceType(true);
     showToast(
-      'Project is updating compute size, please wait a few seconds and refresh the page.',
+      t('settings.applying'),
       'success'
     );
 
@@ -341,11 +342,11 @@ export default function ProjectSettingsMenuDialog() {
           return;
         }
 
-        showToast(result.error || 'Failed to update compute size', 'error');
+        showToast(result.error || t('common.error'), 'error');
       } catch (error) {
         setIsChangingInstanceType(false);
         showToast(
-          error instanceof Error ? error.message : 'Failed to update compute size',
+          error instanceof Error ? error.message : t('common.error'),
           'error'
         );
       }
@@ -367,7 +368,7 @@ export default function ProjectSettingsMenuDialog() {
         <MenuDialogContent>
           <MenuDialogSideNav>
             <MenuDialogSideNavHeader>
-              <MenuDialogSideNavTitle>Project Settings</MenuDialogSideNavTitle>
+            <MenuDialogSideNavTitle>{t('settings.title')}</MenuDialogSideNavTitle>
             </MenuDialogSideNavHeader>
             <MenuDialogNav className="gap-0 pb-2">
               <MenuDialogNavList className="gap-1">
@@ -376,14 +377,14 @@ export default function ProjectSettingsMenuDialog() {
                   active={activeTab === 'info'}
                   onClick={() => setActiveTab('info')}
                 >
-                  General
+                  {t('settings.general')}
                 </MenuDialogNavItem>
                 <MenuDialogNavItem
                   icon={<Plug className="size-5" />}
                   active={activeTab === 'connect'}
                   onClick={() => setActiveTab('connect')}
                 >
-                  Connect
+                  {t('settings.connect')}
                 </MenuDialogNavItem>
                 {canUseCloudHost && (
                   <MenuDialogNavItem
@@ -394,7 +395,7 @@ export default function ProjectSettingsMenuDialog() {
                       void requestInstanceInfo();
                     }}
                   >
-                    Compute & Disk
+                    {t('settings.compute')}
                   </MenuDialogNavItem>
                 )}
               </MenuDialogNavList>
@@ -405,7 +406,7 @@ export default function ProjectSettingsMenuDialog() {
             <MenuDialogHeader>
               <MenuDialogTitle>{sectionTitle}</MenuDialogTitle>
               <MenuDialogDescription className="sr-only">
-                Project settings and configuration
+                {t('settings.title')}
               </MenuDialogDescription>
               <MenuDialogCloseButton className="ml-auto self-start" />
             </MenuDialogHeader>
@@ -419,12 +420,12 @@ export default function ProjectSettingsMenuDialog() {
                     <>
                       <div className="flex items-start gap-6">
                         <div className="w-[200px] shrink-0">
-                          <p className="py-1.5 text-sm leading-5 text-foreground">Project Name</p>
+                          <p className="py-1.5 text-sm leading-5 text-foreground">{t('settings.project_name')}</p>
                         </div>
                         <div className="flex min-w-0 flex-1 items-start gap-1.5">
                           <Input
                             value={
-                              canUseCloudHost && isProjectInfoLoading ? 'Loading...' : projectName
+                              canUseCloudHost && isProjectInfoLoading ? t('common.loading') : projectName
                             }
                             onChange={(event) => setProjectName(event.target.value)}
                             onFocus={() => setIsProjectNameFocused(true)}
@@ -446,7 +447,7 @@ export default function ProjectSettingsMenuDialog() {
 
                   <div className="flex items-start gap-6">
                     <div className="w-[200px] shrink-0">
-                      <p className="py-1.5 text-sm leading-5 text-foreground">Project URL</p>
+                      <p className="py-1.5 text-sm leading-5 text-foreground">{t('settings.project_url')}</p>
                     </div>
                     <div className="flex min-w-0 flex-1 items-start gap-1.5">
                       <div className={INFO_FIELD_CLASS}>
@@ -466,16 +467,15 @@ export default function ProjectSettingsMenuDialog() {
 
                   <div className="flex items-start gap-6">
                     <div className="w-[200px] shrink-0">
-                      <p className="py-1.5 text-sm leading-5 text-foreground">API Key</p>
+                      <p className="py-1.5 text-sm leading-5 text-foreground">{t('settings.api_key')}</p>
                       <p className="pb-2 text-[13px] leading-[18px] text-muted-foreground">
-                        This key has full access control to your project and should be kept secure.
-                        Do not expose this key in your frontend code.
+                        {t('settings.api_key_desc')}
                       </p>
                     </div>
                     <div className="flex min-w-0 flex-1 items-start gap-1.5">
                       <div className={cn(INFO_FIELD_CLASS, isApiKeyLoading && 'animate-pulse')}>
                         <span className="min-w-0 flex-1 truncate">
-                          {isApiKeyLoading ? 'Loading...' : maskedApiKey}
+                          {isApiKeyLoading ? t('common.loading') : maskedApiKey}
                         </span>
                         {!isApiKeyLoading && apiKey && (
                           <CopyButton
@@ -494,7 +494,7 @@ export default function ProjectSettingsMenuDialog() {
                         <RefreshCw
                           className={cn('mr-1.5 size-3.5', isRotatingApiKey && 'animate-spin')}
                         />
-                        {isRotatingApiKey ? 'Rotating...' : 'Rotate'}
+                        {isRotatingApiKey ? t('settings.rotating') : t('settings.rotate')}
                       </Button>
                     </div>
                   </div>
@@ -505,13 +505,13 @@ export default function ProjectSettingsMenuDialog() {
 
                   <div className="flex items-start gap-6">
                     <div className="w-[200px] shrink-0">
-                      <p className="py-1.5 text-sm leading-5 text-foreground">Version</p>
+                      <p className="py-1.5 text-sm leading-5 text-foreground">{t('settings.version')}</p>
                     </div>
                     <div className="flex min-w-0 flex-1 items-start gap-1.5">
                       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                         <div className={cn(INFO_FIELD_CLASS, isVersionLoading && 'animate-pulse')}>
                           <span className="truncate">
-                            {isVersionLoading ? 'Loading...' : version || 'Unknown'}
+                            {isVersionLoading ? t('common.loading') : version || t('common.unknown')}
                           </span>
                         </div>
                         {latestVersion && isVersionOutdated && (
@@ -526,7 +526,7 @@ export default function ProjectSettingsMenuDialog() {
                           disabled={isUpdatingVersion}
                           className="h-8 rounded px-3 text-sm font-medium"
                         >
-                          {isUpdatingVersion ? 'Upgrading...' : 'Upgrade'}
+                          {isUpdatingVersion ? t('settings.upgrading') : t('settings.upgrade')}
                         </Button>
                       )}
                     </div>
@@ -539,7 +539,7 @@ export default function ProjectSettingsMenuDialog() {
                   {canUseCloudHost && (
                     <div className="flex items-start gap-6">
                       <div className="w-[200px] shrink-0">
-                        <p className="py-1.5 text-sm leading-5 text-foreground">Delete Project</p>
+                        <p className="py-1.5 text-sm leading-5 text-foreground">{t('settings.delete_project')}</p>
                       </div>
                       <div className="flex min-w-0 flex-1 items-start justify-end gap-1.5">
                         <Button
@@ -547,7 +547,7 @@ export default function ProjectSettingsMenuDialog() {
                           onClick={() => void handleDeleteProject()}
                           className="h-8 rounded px-3 text-sm font-medium"
                         >
-                          Delete Project
+                          {t('settings.delete_project')}
                         </Button>
                       </div>
                     </div>
@@ -561,9 +561,9 @@ export default function ProjectSettingsMenuDialog() {
                     <>
                       <div className="flex items-start gap-6">
                         <div className="w-[200px] shrink-0">
-                          <p className="py-1.5 text-sm leading-5 text-foreground">CLI</p>
+                          <p className="py-1.5 text-sm leading-5 text-foreground">{t('settings.cli')}</p>
                           <p className="pb-2 text-[13px] leading-[18px] text-muted-foreground">
-                            Link this cloud project with InsForge CLI and verify the connection.
+                            {t('settings.cli_desc')}
                           </p>
                         </div>
                         <div className="flex min-w-0 flex-1 items-start gap-1.5">
@@ -579,10 +579,9 @@ export default function ProjectSettingsMenuDialog() {
 
                   <div className="flex items-start gap-6">
                     <div className="w-[200px] shrink-0">
-                      <p className="py-1.5 text-sm leading-5 text-foreground">MCP</p>
+                      <p className="py-1.5 text-sm leading-5 text-foreground">{t('settings.mcp')}</p>
                       <p className="pb-2 text-[13px] leading-[18px] text-muted-foreground">
-                        Install the MCP server so your coding agent can access and build the
-                        backend.
+                        {t('settings.mcp_desc')}
                       </p>
                     </div>
                     <div className="flex min-w-0 flex-1 items-start gap-1.5">
@@ -604,11 +603,10 @@ export default function ProjectSettingsMenuDialog() {
                       <div className="flex items-start gap-6">
                         <div className="w-[200px] shrink-0">
                           <p className="py-1.5 text-sm leading-5 text-foreground">
-                            Connection String
+                            {t('settings.connection_string')}
                           </p>
                           <p className="pb-2 text-[13px] leading-[18px] text-muted-foreground">
-                            Ideal for applications with persistent and long-lived connections, such
-                            as those running on virtual machines or long-standing containers.
+                            {t('settings.conn_string_desc')}
                           </p>
                         </div>
                         <div className="flex min-w-0 flex-1 items-start gap-1.5">
@@ -624,14 +622,14 @@ export default function ProjectSettingsMenuDialog() {
                 <div className="flex w-full flex-col gap-4">
                   {!instanceInfo ? (
                     <div className={cn(INFO_FIELD_CLASS, 'justify-between')}>
-                      <span className="text-muted-foreground">Loading compute options...</span>
+                      <span className="text-muted-foreground">{t('common.loading')}</span>
                     </div>
                   ) : (
                     <>
                       {instanceInfo.planName === 'free' && (
                         <div className="flex flex-col gap-2 rounded border border-[var(--alpha-12)] bg-[var(--alpha-4)] p-3">
                           <p className="text-sm leading-5 text-foreground">
-                            Compute upgrades are available on Start plan and above.
+                            {t('settings.compute_upgrade_desc')}
                           </p>
                           <div className="flex justify-end">
                             <Button
@@ -677,10 +675,10 @@ export default function ProjectSettingsMenuDialog() {
                                   {instanceType.id}
                                 </span>
                                 {isCurrent ? (
-                                  <span className="text-xs text-muted-foreground">Current</span>
+                                  <span className="text-xs text-muted-foreground">{t('settings.current')}</span>
                                 ) : (
                                   <span className="text-xs text-muted-foreground">
-                                    ${instanceType.pricePerHour.toFixed(4)} / hour
+                                    ${instanceType.pricePerHour.toFixed(4)} / {t('common.hour')}
                                   </span>
                                 )}
                               </div>
@@ -711,7 +709,7 @@ export default function ProjectSettingsMenuDialog() {
                   onClick={handleCancelProjectNameEdit}
                   className="h-8 rounded border-[var(--alpha-8)] bg-card px-3 text-sm font-medium"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button
                   type="button"
@@ -721,7 +719,7 @@ export default function ProjectSettingsMenuDialog() {
                   disabled={!isProjectNameDirty}
                   className="h-8 rounded px-3 text-sm font-medium"
                 >
-                  Save
+                  {t('common.save')}
                 </Button>
               </MenuDialogFooter>
             )}
@@ -730,7 +728,7 @@ export default function ProjectSettingsMenuDialog() {
                 <div className="mr-auto text-sm text-muted-foreground">
                   {projectedComputeCost && (
                     <span>
-                      Projected monthly compute after credits:{' '}
+                      {t('settings.projected_cost')}{' '}
                       <span className="text-foreground">
                         ${projectedComputeCost.afterCredits.toFixed(2)}
                       </span>
@@ -744,7 +742,7 @@ export default function ProjectSettingsMenuDialog() {
                   className="h-8 rounded border-[var(--alpha-8)] bg-card px-3 text-sm font-medium"
                   disabled={isChangingInstanceType}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button
                   type="button"
@@ -754,7 +752,7 @@ export default function ProjectSettingsMenuDialog() {
                   disabled={isChangingInstanceType}
                   className="h-8 rounded px-3 text-sm font-medium"
                 >
-                  {isChangingInstanceType ? 'Applying...' : 'Apply Changes'}
+                  {isChangingInstanceType ? t('settings.applying') : t('settings.apply_changes')}
                 </Button>
               </MenuDialogFooter>
             )}

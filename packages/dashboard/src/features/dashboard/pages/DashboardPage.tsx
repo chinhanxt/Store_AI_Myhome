@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button } from '@insforge/ui';
 import { Skeleton } from '../../../components';
@@ -78,12 +79,13 @@ function getFlagUrlByRegion(region?: string): string | undefined {
 }
 
 function AgentConnectorNode({ data }: NodeProps<AgentConnectorNodeType>) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
       onClick={data.onOpenConnect}
       className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--alpha-8)] bg-card transition-colors hover:bg-[var(--alpha-4)]"
-      aria-label="Connect agent"
+      aria-label={t('common.connect')}
     >
       <Plug className="h-5 w-5 text-muted-foreground" />
     </button>
@@ -91,7 +93,8 @@ function AgentConnectorNode({ data }: NodeProps<AgentConnectorNodeType>) {
 }
 
 function AgentCardNode({ data }: NodeProps<AgentCardNodeType>) {
-  const requestLabel = `${data.requestCount} MCP Call${data.requestCount === 1 ? '' : 's'}`;
+  const { t } = useTranslation();
+  const requestLabel = `${data.requestCount} ${data.requestCount === 1 ? t('dashboard.mcp_call') : t('dashboard.mcp_calls')}`;
 
   return (
     <div className="w-[240px] overflow-hidden rounded-lg border border-[var(--alpha-8)] bg-card shadow-[0px_4px_4px_rgba(0,0,0,0.08)]">
@@ -109,7 +112,7 @@ function AgentCardNode({ data }: NodeProps<AgentCardNodeType>) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium leading-5 text-foreground">Agent</p>
+          <p className="truncate text-sm font-medium leading-5 text-foreground">{t('sidebar.agent')}</p>
           <p className="truncate text-[13px] leading-[18px] text-muted-foreground">
             {requestLabel}
           </p>
@@ -118,14 +121,15 @@ function AgentCardNode({ data }: NodeProps<AgentCardNodeType>) {
 
       <div className="flex items-center gap-1.5 px-3 py-3">
         <div className="h-2 w-2 rounded-full bg-primary" />
-        <p className="text-sm leading-5 text-primary">Connected</p>
+        <p className="text-sm leading-5 text-primary">{t('dashboard.connected')}</p>
       </div>
     </div>
   );
 }
 
 function DatabasePreviewNode({ data }: NodeProps<DatabasePreviewNodeType>) {
-  const tableLabel = `${data.tableCount} ${data.tableCount === 1 ? 'table' : 'tables'} created`;
+  const { t } = useTranslation();
+  const tableLabel = `${data.tableCount} ${data.tableCount === 1 ? t('dashboard.table_created') : t('dashboard.tables_created')}`;
   const flagUrl = getFlagUrlByRegion(data.region);
   const hasRegionRow = data.showRegion && !!data.region;
 
@@ -147,7 +151,7 @@ function DatabasePreviewNode({ data }: NodeProps<DatabasePreviewNodeType>) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium leading-5 text-foreground">Database</p>
+          <p className="truncate text-sm font-medium leading-5 text-foreground">{t('dashboard.database')}</p>
           <p className="truncate text-[13px] leading-[18px] text-muted-foreground">{tableLabel}</p>
         </div>
 
@@ -186,6 +190,7 @@ const previewNodeTypes = {
 } satisfies NodeTypes;
 
 function VisualizerControls() {
+  const { t } = useTranslation();
   const { zoomIn, zoomOut, fitView } = useReactFlow();
 
   return (
@@ -197,7 +202,7 @@ function VisualizerControls() {
           size="icon-sm"
           onClick={() => void zoomIn()}
           className="h-7 w-7 rounded-none border-b border-[var(--alpha-8)] text-muted-foreground hover:bg-[var(--alpha-4)] hover:text-foreground"
-          aria-label="Zoom in"
+          aria-label={t('common.zoom_in')}
         >
           <Plus className="h-4 w-4" />
         </Button>
@@ -207,7 +212,7 @@ function VisualizerControls() {
           size="icon-sm"
           onClick={() => void zoomOut()}
           className="h-7 w-7 rounded-none border-b border-[var(--alpha-8)] text-muted-foreground hover:bg-[var(--alpha-4)] hover:text-foreground"
-          aria-label="Zoom out"
+          aria-label={t('common.zoom_out')}
         >
           <Minus className="h-4 w-4" />
         </Button>
@@ -217,7 +222,7 @@ function VisualizerControls() {
           size="icon-sm"
           onClick={() => void fitView({ ...PREVIEW_FIT_VIEW_OPTIONS, duration: 250 })}
           className="h-7 w-7 rounded-none text-muted-foreground hover:bg-[var(--alpha-4)] hover:text-foreground"
-          aria-label="Fit view"
+          aria-label={t('common.fit_view')}
         >
           <Scan className="h-4 w-4" />
         </Button>
@@ -362,6 +367,7 @@ function DashboardLoadingState() {
 }
 
 export default function DashboardPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { setConnectDialogOpen } = useModal();
   const isCloudHostingMode = useIsCloudHostingMode();
@@ -386,7 +392,7 @@ export default function DashboardPage() {
   const agentConnected = hasCompletedOnboarding;
   const shouldShowLoadingState =
     isMetadataLoading || isMcpUsageLoading || (isCloudProject && isProjectInfoLoading);
-  const projectName = isCloudProject ? projectInfo.name : 'My InsForge Project';
+  const projectName = isCloudProject ? projectInfo.name : 'xT chinhan';
   const instanceType = projectInfo.instanceType?.toUpperCase();
   const showInstanceTypeBadge = isCloudProject && !!instanceType;
   const showRegionInfo = isCloudProject && !!projectInfo.region;
@@ -395,13 +401,13 @@ export default function DashboardPage() {
 
   const projectHealth = useMemo(() => {
     if (metadataError) {
-      return 'Issue';
+      return t('dashboard.issue');
     }
     if (isMetadataLoading) {
-      return 'Loading...';
+      return t('dashboard.loading');
     }
-    return 'Healthy';
-  }, [isMetadataLoading, metadataError]);
+    return t('dashboard.healthy');
+  }, [isMetadataLoading, metadataError, t]);
 
   const openConnectFlow = useCallback(() => {
     setConnectDialogOpen(true);
@@ -557,13 +563,13 @@ export default function DashboardPage() {
 
               <div className="flex gap-6">
                 <StatusTile
-                  label="Status"
+                  label={t('dashboard.status')}
                   value={projectHealth}
                   icon={<div className="h-2 w-2 rounded-full bg-emerald-400" />}
                 />
                 <StatusTile
-                  label="Agent"
-                  value={agentConnected ? 'Connected' : 'Not Connected'}
+                  label={t('dashboard.agent')}
+                  value={agentConnected ? t('dashboard.connected') : t('dashboard.not_connected')}
                   icon={
                     agentConnected ? (
                       <CheckCircle className="h-5 w-5 text-primary" />
@@ -578,26 +584,26 @@ export default function DashboardPage() {
             {agentConnected ? (
               <div className="grid grid-cols-2 gap-3">
                 <MetricCard
-                  label="User"
+                  label={t('dashboard.user')}
                   value={String(totalUsers ?? 0)}
                   icon={<User className="h-4 w-4" />}
                 />
                 <MetricCard
-                  label="Database"
+                  label={t('dashboard.database')}
                   value={(metadata?.database.totalSizeInGB ?? 0).toFixed(2)}
                   unit="GB"
                   icon={<Database className="h-4 w-4" />}
                 />
                 <MetricCard
-                  label="Storage"
+                  label={t('dashboard.storage')}
                   value={(storage?.totalSizeInGB ?? 0).toFixed(2)}
                   unit="GB"
                   icon={<HardDrive className="h-4 w-4" />}
                 />
                 <MetricCard
-                  label="Edge Functions"
+                  label={t('dashboard.edge_functions')}
                   value={String(metadata?.functions.length ?? 0)}
-                  unit={(metadata?.functions.length ?? 0) === 1 ? 'Function' : 'Functions'}
+                  unit={(metadata?.functions.length ?? 0) === 1 ? t('dashboard.function') : t('dashboard.functions')}
                   icon={<Braces className="h-4 w-4" />}
                 />
               </div>
@@ -605,12 +611,12 @@ export default function DashboardPage() {
               <div className="flex flex-col gap-6">
                 <div className="flex flex-col gap-3">
                   <h2 className="text-base font-normal leading-7 text-foreground">
-                    Getting Started
+                    {t('dashboard.getting_started')}
                   </h2>
                   <p className="text-sm leading-6 text-muted-foreground">
                     {canShowCliGettingStarted
-                      ? 'Run this command to link your agent to this project'
-                      : 'Use MCP to link your agent to this project'}
+                      ? t('dashboard.cli_desc')
+                      : t('dashboard.mcp_desc')}
                   </p>
                 </div>
 

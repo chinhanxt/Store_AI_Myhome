@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import {
   CodeBlock,
@@ -29,6 +30,7 @@ export function MCPSection({
   className,
   onAgentChange,
 }: MCPSectionProps) {
+  const { t } = useTranslation();
   const [selectedAgent, setSelectedAgent] = useState<MCPAgent>(MCP_AGENTS[0]);
 
   const handleAgentChange = (agent: MCPAgent) => {
@@ -50,21 +52,21 @@ export function MCPSection({
       <div className="flex w-full flex-col gap-3">
         <div className="flex flex-col">
           <p className="text-sm font-medium leading-6 text-foreground">
-            <span>Step 1 - Install InsForge</span>
+            <span>{t('dashboard.mcp_step_1')}</span>
           </p>
           {(selectedAgent.id === 'cursor' || selectedAgent.id === 'qoder') && (
-            <p className="text-sm leading-6 text-muted-foreground">Install in one click</p>
+            <p className="text-sm leading-6 text-muted-foreground">{t('dashboard.install_one_click')}</p>
           )}
           {selectedAgent.id === 'mcp' && (
             <p className="text-sm leading-6 text-muted-foreground">
-              Add this configuration to your MCP settings
+              {t('dashboard.mcp_config_desc')}
             </p>
           )}
           {selectedAgent.id !== 'cursor' &&
             selectedAgent.id !== 'qoder' &&
             selectedAgent.id !== 'mcp' && (
               <p className="text-sm leading-6 text-muted-foreground">
-                Run the following command in terminal to install InsForge MCP Server
+                {t('dashboard.run_terminal_install')}
               </p>
             )}
         </div>
@@ -121,7 +123,7 @@ export function MCPSection({
               {/* Header - fixed at top */}
               <div className="flex items-center justify-between border-b border-[var(--alpha-8)] bg-semantic-0 p-3">
                 <div className="px-2">
-                  <span className="text-xs text-muted-foreground">MCP Configuration</span>
+                  <span className="text-xs text-muted-foreground">{t('dashboard.mcp_config')}</span>
                 </div>
                 <CopyButton text={mcpJsonConfig} showText={false} className="shrink-0" />
               </div>
@@ -135,7 +137,7 @@ export function MCPSection({
           ) : (
             <CodeBlock
               code={installCommand}
-              label="Terminal Command"
+              label={t('dashboard.terminal_command')}
               className={cn('bg-semantic-0', isLoading && 'animate-pulse')}
             />
           )}
@@ -145,10 +147,10 @@ export function MCPSection({
       <div className="flex flex-col gap-3">
         <div className="flex flex-col">
           <p className="text-sm font-medium leading-6 text-foreground">
-            <span>Step 2 - Verify Connection</span>
+            <span>{t('dashboard.step_2_verify')}</span>
           </p>
           <p className="text-sm leading-6 text-muted-foreground">
-            Send the prompt below to your AI coding agent to verify the connection.
+            {t('dashboard.send_prompt_verify')}
           </p>
         </div>
         <div className="flex flex-col gap-2 rounded border border-[var(--alpha-8)] bg-semantic-0 p-3">

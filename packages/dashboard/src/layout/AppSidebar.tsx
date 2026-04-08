@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   dashboardDeploymentsMenuItem,
   dashboardSettingsMenuItem,
@@ -17,14 +18,38 @@ interface AppSidebarProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 export default function AppSidebar({ isCollapsed, onToggleCollapse }: AppSidebarProps) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const { openSettingsDialog } = useModal();
 
   const isCloud = isInsForgeCloudProject();
 
+  // Helper to translate labels
+  const getTranslatedLabel = (id: string, defaultLabel: string) => {
+    // Map ID to translation key
+    const mapping: Record<string, string> = {
+      dashboard: 'common.dashboard',
+      authentication: 'common.authentication',
+      database: 'common.database',
+      storage: 'common.storage',
+      'sql-editor': 'common.sql_editor',
+      functions: 'common.functions',
+      realtime: 'common.realtime',
+      ai: 'common.ai',
+      logs: 'common.logs',
+      visualizer: 'common.visualizer',
+      settings: 'common.settings',
+      deployments: 'common.deployments',
+    };
+    return mapping[id] ? t(mapping[id]) : defaultLabel;
+  };
+
   // Build main menu items - insert deployments at the end of section 2 for cloud projects
   const mainMenuItems = useMemo(() => {
-    const items = dashboardStaticMenuItems.map((item) => ({ ...item }));
+    const items = dashboardStaticMenuItems.map((item) => ({
+      ...item,
+      label: getTranslatedLabel(item.id, item.label),
+    }));
 
     if (isCloud) {
       const aiItemIndex = items.findIndex((item) => item.id === 'ai');
@@ -43,14 +68,18 @@ export default function AppSidebar({ isCollapsed, onToggleCollapse }: AppSidebar
     }
 
     return items;
-  }, [isCloud]);
+  }, [isCloud, t]);
 
   // Build bottom menu items based on deployment environment
   const bottomMenuItems = useMemo(() => {
     const items: DashboardPrimaryMenuItem[] = [];
-    items.push({ ...dashboardSettingsMenuItem, onClick: () => openSettingsDialog() });
+    items.push({
+      ...dashboardSettingsMenuItem,
+      label: getTranslatedLabel(dashboardSettingsMenuItem.id, dashboardSettingsMenuItem.label),
+      onClick: () => openSettingsDialog(),
+    });
     return items;
-  }, [openSettingsDialog]);
+  }, [openSettingsDialog, t]);
 
   // Find which primary menu item matches the current route
   // Items with secondary menus use prefix matching (end: false)
@@ -189,7 +218,7 @@ export default function AppSidebar({ isCollapsed, onToggleCollapse }: AppSidebar
         </button>
       </TooltipTrigger>
       <TooltipContent side="right">
-        <p>{isCollapsed ? 'Expand' : 'Collapse'}</p>
+        <p>{isCollapsed ? t('sidebar.expand') : t('sidebar.collapse')}</p>
       </TooltipContent>
     </Tooltip>
   );

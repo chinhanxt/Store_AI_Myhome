@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   DataGridEmptyState,
   DataGrid,
@@ -38,6 +39,7 @@ function mapPoliciesToRows(policies: RlsPolicy[]): PolicyRow[] {
 }
 
 export default function RealtimePermissionsPage() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabType>('subscribe');
   const [searchQuery, setSearchQuery] = useState('');
   const [sqlModal, setSqlModal] = useState({ open: false, title: '', value: '' });
@@ -77,7 +79,7 @@ export default function RealtimePermissionsPage() {
     () => [
       {
         key: 'policyName',
-        name: 'Policy Name',
+        name: t('realtime.policy_name'),
         width: 'minmax(200px, 2fr)',
         resizable: true,
         sortable: true,
@@ -99,7 +101,7 @@ export default function RealtimePermissionsPage() {
       },
       {
         key: 'command',
-        name: 'Command',
+        name: t('realtime.command'),
         width: 'minmax(100px, 1fr)',
         resizable: true,
         sortable: true,
@@ -111,13 +113,13 @@ export default function RealtimePermissionsPage() {
       },
       {
         key: 'roles',
-        name: 'Roles',
+        name: t('realtime.roles'),
         width: 'minmax(150px, 1.5fr)',
         resizable: true,
       },
       {
         key: 'using',
-        name: 'Using',
+        name: t('realtime.using'),
         width: 'minmax(200px, 2fr)',
         resizable: true,
         renderCell: ({ row }) => (
@@ -131,7 +133,7 @@ export default function RealtimePermissionsPage() {
       },
       {
         key: 'withCheck',
-        name: 'With Check',
+        name: t('realtime.with_check'),
         width: 'minmax(200px, 2fr)',
         resizable: true,
         renderCell: ({ row }) => (
@@ -152,8 +154,8 @@ export default function RealtimePermissionsPage() {
     return (
       <div className="flex-1 flex items-center justify-center">
         <EmptyState
-          title="Failed to load permissions"
-          description={error instanceof Error ? error.message : 'An error occurred'}
+          title={t('common.error')}
+          description={error instanceof Error ? error.message : t('common.error')}
         />
       </div>
     );
@@ -166,28 +168,28 @@ export default function RealtimePermissionsPage() {
         leftContent={
           <div className="flex flex-1 items-center overflow-clip">
             <h1 className="shrink-0 text-base font-medium leading-7 text-foreground">
-              Permissions
+              {t('realtime.permissions')}
             </h1>
             <div className="flex h-5 w-5 shrink-0 items-center justify-center">
               <div className="h-5 w-px bg-[var(--alpha-8)]" />
             </div>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <Tab value="subscribe">Subscribe Policies</Tab>
-              <Tab value="publish">Publish Policies</Tab>
+              <Tab value="subscribe">{t('realtime.subscribe_policies')}</Tab>
+              <Tab value="publish">{t('realtime.publish_policies')}</Tab>
             </Tabs>
           </div>
         }
         searchValue={searchQuery}
         onSearchChange={handleSearchChange}
         searchDebounceTime={300}
-        searchPlaceholder="Search policies"
+        searchPlaceholder={t('common.search')}
       />
 
       {/* Content */}
       <div className="flex-1 min-h-0 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center h-full">
-            <EmptyState title="Loading policies..." description="Please wait" />
+            <EmptyState title={t('common.loading')} description={t('common.loading')} />
           </div>
         ) : (
           <DataGrid
@@ -200,7 +202,7 @@ export default function RealtimePermissionsPage() {
             emptyState={
               <DataGridEmptyState
                 message={
-                  searchQuery ? 'No policies match your search criteria' : 'No policies found'
+                  searchQuery ? t('common.no_match') : t('realtime.no_channels')
                 }
               />
             }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CirclePlus, LogIn } from 'lucide-react';
 import PencilIcon from '../../../assets/icons/pencil.svg?react';
 import RefreshIcon from '../../../assets/icons/refresh.svg?react';
@@ -38,6 +39,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { usePageSize } from '../../../lib/hooks/usePageSize';
 
 export default function TablesPage() {
+  const { t } = useTranslation();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const shouldSlideBackToTables =
@@ -141,7 +143,7 @@ export default function TablesPage() {
         // Clear sorting on error
         setSortColumns([]);
         setIsSorting(false);
-        showToast('Sorting failed. Please try a different sort option.', 'error');
+        showToast(t('database.sort_failed'), 'error');
       }
     },
     [showToast]
@@ -176,7 +178,7 @@ export default function TablesPage() {
   } = useCSVImport(selectedTable || '', {
     onSuccess: (data) => {
       if (data.success) {
-        showToast(data.message || 'Import successful!', 'success');
+        showToast(data.message || t('database.import_success'), 'success');
         void refetchTableData();
       } else {
         // This case handles validation errors returned with a 200 OK but success: false
@@ -301,9 +303,9 @@ export default function TablesPage() {
 
   const handleDeleteTable = async (tableName: string) => {
     const confirmOptions = {
-      title: 'Delete Table',
-      description: `Are you sure you want to delete the table "${tableName}"? This will permanently delete all records in this table. This action cannot be undone.`,
-      confirmText: 'Delete',
+      title: t('database.delete_table'),
+      description: t('database.delete_confirm', { name: tableName }),
+      confirmText: t('common.delete'),
       destructive: true,
     };
 
@@ -365,9 +367,9 @@ export default function TablesPage() {
     }
 
     const shouldDelete = await confirm({
-      title: `Delete ${ids.length} ${ids.length === 1 ? 'Record' : 'Records'}`,
-      description: `Are you sure you want to delete ${ids.length} ${ids.length === 1 ? 'record' : 'records'}? This action cannot be undone.`,
-      confirmText: 'Delete',
+      title: `${t('common.delete')} ${ids.length} ${ids.length === 1 ? t('database.record') : t('database.records')}`,
+      description: t('database.records_delete_confirm', { count: ids.length }),
+      confirmText: t('common.delete'),
       destructive: true,
     });
 
@@ -469,7 +471,7 @@ export default function TablesPage() {
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent side="bottom" align="center">
-                            <p>Edit table</p>
+                            <p>{t('database.edit_table')}</p>
                           </TooltipContent>
                         </Tooltip>
                         <Tooltip>
@@ -487,7 +489,7 @@ export default function TablesPage() {
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent side="bottom" align="center">
-                            <p>{isRefreshing ? 'Refreshing...' : 'Refresh records'}</p>
+                            <p>{isRefreshing ? t('database.refreshing') : t('database.refresh_records')}</p>
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
@@ -501,7 +503,7 @@ export default function TablesPage() {
                         onClick={() => setShowRecordForm(true)}
                       >
                         <CirclePlus className="h-6 w-6 stroke-[1.5] text-primary" />
-                        <span className="px-1 text-sm font-medium leading-5">Add Record</span>
+                        <span className="px-1 text-sm font-medium leading-5">{t('database.add_record')}</span>
                       </Button>
                       <Button
                         variant="ghost"
@@ -512,7 +514,7 @@ export default function TablesPage() {
                       >
                         <LogIn className="h-6 w-6 stroke-[1.5]" />
                         <span className="px-1 text-sm font-medium leading-5">
-                          {isImporting ? 'Importing...' : 'Import CSV'}
+                          {isImporting ? t('database.importing') : t('database.import_csv')}
                         </span>
                       </Button>
                     </div>
@@ -521,7 +523,7 @@ export default function TablesPage() {
                 searchValue={searchValue}
                 onSearchChange={setSearchValue}
                 searchDebounceTime={300}
-                searchPlaceholder="Search records"
+                searchPlaceholder={t('database.search_records')}
               />
             )}
 
@@ -542,8 +544,8 @@ export default function TablesPage() {
               ) : !selectedTable ? (
                 <div className="flex-1 flex items-center justify-center">
                   <EmptyState
-                    title="No Table Selected"
-                    description="Select a table from the sidebar to view its data"
+                    title={t('database.no_table_selected')}
+                    description={t('database.select_table_desc')}
                   />
                 </div>
               ) : (
@@ -584,7 +586,7 @@ export default function TablesPage() {
                         aria-hidden="true"
                       />
                       <p className="text-sm font-medium leading-6 text-muted-foreground">
-                        No Records Found
+                        {t('database.no_records_found')}
                       </p>
                       {!searchQuery && (
                         <button
@@ -592,7 +594,7 @@ export default function TablesPage() {
                           className="text-xs leading-4 text-primary hover:underline"
                           onClick={() => setShowRecordForm(true)}
                         >
-                          Add Record
+                          {t('database.add_record')}
                         </button>
                       )}
                     </div>

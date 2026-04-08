@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, type DragEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Upload } from 'lucide-react';
 import PencilIcon from '../../../assets/icons/pencil.svg?react';
@@ -36,6 +37,7 @@ interface BucketFormState {
 }
 
 export default function BucketsPage() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedBucketFromQuery = searchParams.get('bucket')?.trim();
   const [searchValue, setSearchValue] = useState('');
@@ -142,9 +144,15 @@ export default function BucketsPage() {
     }
 
     const shouldDelete = await confirm({
-      title: `Delete ${fileKeys.length} ${fileKeys.length === 1 ? 'file' : 'files'}`,
-      description: `Are you sure you want to delete ${fileKeys.length} ${fileKeys.length === 1 ? 'file' : 'files'}? This action cannot be undone.`,
-      confirmText: 'Delete',
+      title: t('storage.delete_files', {
+        count: fileKeys.length,
+        item: fileKeys.length === 1 ? t('storage.file') : t('storage.files'),
+      }),
+      description: t('storage.delete_files_confirm', {
+        count: fileKeys.length,
+        item: fileKeys.length === 1 ? t('storage.file') : t('storage.files'),
+      }),
+      confirmText: t('common.delete'),
       destructive: true,
     });
 
@@ -199,11 +207,11 @@ export default function BucketsPage() {
         const fileName = files[i].name;
 
         // Show individual file error (but don't stop the overall process)
-        const errorMessage = error instanceof Error ? error.message : 'Upload failed';
-        showToast(`Failed to upload "${fileName}": ${errorMessage}`, 'error');
+        const errorMessage = error instanceof Error ? error.message : t('common.error');
+        showToast(t('storage.upload_failed', { fileName: files[i].name, error: errorMessage }), 'error');
       }
     }
-    showToast(`${successCount} files uploaded successfully`, 'success');
+    showToast(t('storage.upload_success', { count: successCount }), 'success');
 
     // Complete the upload toast
     cancelUpload(toastId);
@@ -233,9 +241,9 @@ export default function BucketsPage() {
 
   const handleDeleteBucket = async (bucketName: string) => {
     const confirmOptions = {
-      title: 'Delete Bucket',
-      description: `Are you sure you want to delete the bucket "${bucketName}"? This will permanently delete all files in this bucket. This action cannot be undone.`,
-      confirmText: 'Delete',
+      title: t('storage.delete_bucket'),
+      description: t('storage.delete_bucket_confirm', { name: bucketName }),
+      confirmText: t('common.delete'),
       destructive: true,
     };
 
@@ -251,7 +259,7 @@ export default function BucketsPage() {
           selectBucket(nextBucket, true);
         }
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Failed to delete bucket';
+        const errorMessage = error instanceof Error ? error.message : t('storage.delete_failed');
         showToast(errorMessage, 'error');
       }
     }
@@ -367,7 +375,7 @@ export default function BucketsPage() {
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="bottom" align="center">
-                          <p>Edit bucket</p>
+                          <p>{t('storage.edit_bucket')}</p>
                         </TooltipContent>
                       </Tooltip>
                       <Tooltip>
@@ -385,7 +393,7 @@ export default function BucketsPage() {
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="bottom" align="center">
-                          <p>{isRefreshing ? 'Refreshing...' : 'Refresh files'}</p>
+                          <p>{isRefreshing ? t('database.refreshing') : t('storage.refresh_files')}</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -401,7 +409,7 @@ export default function BucketsPage() {
                     >
                       <Upload className="h-5 w-5 stroke-[1.5]" />
                       <span className="px-1 text-sm font-medium leading-5">
-                        {isUploading ? 'Uploading...' : 'Upload File'}
+                        {isUploading ? t('storage.uploading') : t('storage.upload_file')}
                       </span>
                     </Button>
                   </div>
@@ -410,7 +418,7 @@ export default function BucketsPage() {
               searchValue={searchValue}
               onSearchChange={setSearchValue}
               searchDebounceTime={300}
-              searchPlaceholder="Search files"
+              searchPlaceholder={t('storage.search_files')}
             />
 
             {/* Content (supports drag-and-drop file upload) */}
@@ -442,7 +450,7 @@ export default function BucketsPage() {
         )}
         {!selectedBucket && (
           <div className="flex flex-1 items-center justify-center">
-            <DataGridEmptyState message="No bucket selected" />
+            <DataGridEmptyState message={t('storage.no_bucket_selected')} />
           </div>
         )}
       </div>

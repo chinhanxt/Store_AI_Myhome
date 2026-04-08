@@ -1,4 +1,5 @@
 import { Radio, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@insforge/ui';
 
 interface RealtimeEmptyStateProps {
@@ -7,14 +8,15 @@ interface RealtimeEmptyStateProps {
 }
 
 export default function RealtimeEmptyState({ type, onCreateChannel }: RealtimeEmptyStateProps) {
+  const { t } = useTranslation();
   const content = {
     channels: {
-      title: 'No channels available',
-      description: 'Create a channel to start receiving realtime events',
+      title: t('realtime.no_channels_title'),
+      description: t('realtime.no_channels_desc'),
     },
     messages: {
-      title: 'No messages yet',
-      description: 'Messages will appear here when events are published to channels',
+      title: t('realtime.no_messages_title'),
+      description: t('realtime.no_messages_desc'),
     },
   };
 
@@ -33,7 +35,7 @@ export default function RealtimeEmptyState({ type, onCreateChannel }: RealtimeEm
           className="h-8 rounded px-2 flex items-center gap-1.5 mt-1"
         >
           <Plus className="size-4" />
-          Add Channel
+          {t('realtime.add_channel')}
         </Button>
       )}
     </div>

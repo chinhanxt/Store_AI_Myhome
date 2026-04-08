@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { LogOut, ChevronDown, Plug } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { LogOut, ChevronDown, Plug, Languages } from 'lucide-react';
 import {
   Button,
   DropdownMenu,
@@ -18,12 +19,19 @@ import DiscordIcon from '../assets/logos/discord.svg?react';
 import GitHubIcon from '../assets/logos/github.svg?react';
 import InsForgeLogoLight from '../assets/logos/insforge_light.svg';
 import InsForgeLogoDark from '../assets/logos/insforge_dark.svg';
+import LogoXT from '../assets/logos/logo_xt_chinhan.png';
 
 export default function AppHeader() {
+  const { t, i18n } = useTranslation();
   const { resolvedTheme } = useTheme();
   const { user, logout } = useAuth();
   const { setConnectDialogOpen } = useModal();
   const [githubStars, setGithubStars] = useState<number | null>(null);
+
+  const toggleLanguage = () => {
+    const nextLang = i18n.language === 'en' ? 'vi' : 'en';
+    void i18n.changeLanguage(nextLang);
+  };
 
   // Fetch GitHub stars
   useEffect(() => {
@@ -76,42 +84,28 @@ export default function AppHeader() {
   return (
     <>
       <div className="h-12 w-full bg-semantic-2 border-b border-[var(--alpha-8)] z-50 flex items-center justify-between px-6">
-        {/* Logo */}
+        {/* Project Title / Logo */}
+        <div className="flex items-center gap-2">
+          <img src={LogoXT} alt="xT chinhan logo" className="h-6 w-auto" />
+          <span className="text-lg font-bold text-foreground">xT chinhan</span>
+        </div>
 
-        <a href="https://insforge.dev" target="_blank" rel="noopener noreferrer">
-          <img
-            src={resolvedTheme === 'light' ? InsForgeLogoLight : InsForgeLogoDark}
-            alt="Insforge Logo"
-            className="h-7 w-auto"
-          />
-        </a>
-
-        {/* Right side controls */}
         <div className="flex items-center gap-1">
-          {/* Social Links - Small Icon Buttons */}
-          <a
-            href="https://discord.gg/DvBtaEc9Jz"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 text-gray-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white transition-colors duration-200"
-            aria-label="Discord"
-          >
-            <DiscordIcon className="h-5 w-5" />
-          </a>
-          <a
-            href="https://github.com/InsForge/InsForge"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 p-2 text-gray-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white transition-colors duration-200"
-            aria-label="GitHub"
-          >
-            <GitHubIcon className="h-5 w-5" />
-            {githubStars !== null && (
-              <span className="text-sm font-medium">{formatStars(githubStars)}</span>
-            )}
-          </a>
-          <Separator className="h-5 mx-2" orientation="vertical" />
           <ThemeSelect />
+          <Separator className="h-5 mx-2" orientation="vertical" />
+
+          {/* Language Toggle */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={toggleLanguage}
+            className="gap-2 rounded-[14px] px-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+          >
+            <Languages className="h-4 w-4" />
+            <span className="text-xs font-medium uppercase">{i18n.language}</span>
+          </Button>
+
           <Separator className="h-5 mx-2" orientation="vertical" />
           {/* MCP Connection Status */}
           <Button
@@ -122,7 +116,7 @@ export default function AppHeader() {
             className="gap-1 rounded-[14px] border-[var(--alpha-8)] px-2 [&_svg]:size-4"
           >
             <Plug aria-hidden="true" />
-            <span>Connect</span>
+            <span>{t('common.connect')}</span>
           </Button>
 
           {/* User Profile*/}
@@ -142,10 +136,10 @@ export default function AppHeader() {
                 </Avatar>
                 <div className="text-left hidden md:block">
                   <p className="text-sm font-medium text-zinc-950 dark:text-zinc-100 leading-tight">
-                    Admin
+                    {t('common.admin')}
                   </p>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {user?.email || 'Administrator'}
+                    {user?.email || t('common.administrator')}
                   </p>
                 </div>
                 <ChevronDown className="h-5 w-5 text-black dark:text-white hidden md:block ml-auto" />
@@ -157,7 +151,7 @@ export default function AppHeader() {
                 className="cursor-pointer text-red-600 dark:text-red-400"
               >
                 <LogOut className="mr-2 h-4 w-4" />
-                <span>Sign Out</span>
+                <span>{t('common.sign_out')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

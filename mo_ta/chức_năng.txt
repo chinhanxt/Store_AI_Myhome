@@ -1,0 +1,42 @@
+1. Dashboard (Bảng điều khiển)
+Đây là nơi tổng quan nhất về dự án. Bạn có thể theo dõi nhanh các thông số như số lượng người dùng, dung lượng cơ sở dữ liệu, các tác nhân AI đang kết nối và biểu đồ hoạt động của hệ thống.
+
+2. Authentication (Xác thực)
+Quản lý người dùng của ứng dụng. Bạn có thể:
+
+Tạo, xóa hoặc chỉnh sửa thông tin người dùng.
+Cấu hình các phương thức đăng nhập (Email/Mật khẩu, Google, GitHub, v.v.).
+Thiết lập chính sách bảo mật và phân quyền.
+3. Database (Cơ sở dữ liệu)
+Quản lý dữ liệu (PostgreSQL). Tab này cho phép bạn:
+
+Xem và chỉnh sửa các bảng (Tables).
+Thêm mới dữ liệu trực tiếp trên giao diện web.
+Thiết lập các mối quan hệ giữa các bảng.
+4. Storage (Lưu trữ)
+Nơi lưu trữ các tệp tin (hình ảnh, video, tài liệu). Bạn có thể tạo các "Bucket" (thùng chứa) để phân loại và quản lý tệp tin tải lên từ ứng dụng của mình.
+
+5. SQL Editor (Trình soạn thảo SQL)
+Công cụ dành cho lập trình viên để chạy các câu lệnh SQL trực tiếp. Bạn có thể truy vấn dữ liệu phức tạp hoặc thực hiện các thay đổi cấu trúc bảng mà giao diện thông thường không làm được.
+
+6. Functions (Hàm số)
+Quản lý các Edge Functions (hàm serverless). Đây là nơi bạn viết và triển khai các đoạn code logic chạy phía Backend mà không cần quản lý máy chủ, giúp ứng dụng xử lý các tác vụ phức tạp một cách nhanh chóng.
+
+7. Realtime (Thời gian thực)
+Quản lý các kết nối thời gian thực thông qua WebSockets. Chức năng này rất quan trọng cho các ứng dụng cần cập nhật dữ liệu ngay lập tức như ứng dụng Chat, thông báo đẩy (Push Notifications) hoặc bảng tin trực tiếp.
+
+8. Model Gateway (Cổng kết nối Mô hình)
+Đây là trung tâm AI của bạn. Nó cho phép bạn kết nối và quản lý các mô hình ngôn ngữ lớn (LLM) như GPT-4, Claude, hoặc các mô hình mã nguồn mở để tích hợp trí tuệ nhân tạo vào dự án.
+
+9. Logs (Nhật ký)
+Theo dõi mọi hoạt động của hệ thống. Bạn có thể kiểm tra các lỗi xảy ra, lịch sử truy cập API hoặc hoạt động của các hàm (Functions) để bảo trì và sửa lỗi.
+
+10. Visualizer (Trình trực quan hóa)
+Cung cấp biểu đồ trực quan về cấu trúc dự án. Nó giúp bạn nhìn thấy mối liên hệ giữa các thành phần như Database, Auth, và các kết nối AI trong một sơ đồ dễ hiểu.
+
+11. Settings (Cài đặt)
+Nơi cấu hình các thông số kỹ thuật của dự án như:
+
+Lấy mã API (API Keys).
+Gia hạn tài nguyên (Compute & Disk).
+Cấu hình tên dự án và các thông tin cơ bản khác.

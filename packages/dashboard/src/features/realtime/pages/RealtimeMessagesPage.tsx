@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 import RefreshIcon from '../../../assets/icons/refresh.svg?react';
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@insforge/ui';
@@ -9,6 +10,7 @@ import RealtimeEmptyState from '../components/RealtimeEmptyState';
 import type { RealtimeMessage } from '../services/realtime.service';
 
 export default function RealtimeMessagesPage() {
+  const { t } = useTranslation();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState<RealtimeMessage | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,7 +64,7 @@ export default function RealtimeMessagesPage() {
             onClick={() => setSelectedMessage(null)}
             className="text-base font-medium leading-7 text-muted-foreground hover:text-foreground transition-colors"
           >
-            Messages
+            {t('realtime.messages')}
           </button>
           <ChevronRight className="w-5 h-5 text-muted-foreground" />
           <p className="text-base font-medium leading-7 text-foreground">
@@ -74,36 +76,36 @@ export default function RealtimeMessagesPage() {
           <div className="mx-auto max-w-[1024px] w-4/5 space-y-4">
             <div className="grid grid-cols-3 gap-4">
               <div className="p-4 rounded border border-[var(--alpha-8)] bg-card">
-                <p className="text-sm text-muted-foreground mb-1">Channel</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('common.channel')}</p>
                 <p className="text-sm text-foreground">{selectedMessage.channelName}</p>
               </div>
               <div className="p-4 rounded border border-[var(--alpha-8)] bg-card">
-                <p className="text-sm text-muted-foreground mb-1">Sender Type</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('realtime.sender_type')}</p>
                 <p className="text-sm text-foreground">{selectedMessage.senderType}</p>
               </div>
               <div className="p-4 rounded border border-[var(--alpha-8)] bg-card">
-                <p className="text-sm text-muted-foreground mb-1">Created</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('common.created_at')}</p>
                 <p className="text-sm text-foreground">{selectedMessage.createdAt}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-4">
               <div className="p-4 rounded border border-[var(--alpha-8)] bg-card">
-                <p className="text-sm text-muted-foreground mb-1">WebSockets Audience</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('realtime.ws_audience')}</p>
                 <p className="text-sm text-foreground">{selectedMessage.wsAudienceCount}</p>
               </div>
               <div className="p-4 rounded border border-[var(--alpha-8)] bg-card">
-                <p className="text-sm text-muted-foreground mb-1">Webhooks Audience</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('realtime.wh_audience')}</p>
                 <p className="text-sm text-foreground">{selectedMessage.whAudienceCount}</p>
               </div>
               <div className="p-4 rounded border border-[var(--alpha-8)] bg-card">
-                <p className="text-sm text-muted-foreground mb-1">Webhooks Delivered</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('realtime.wh_delivered')}</p>
                 <p className="text-sm text-foreground">{selectedMessage.whDeliveredCount}</p>
               </div>
             </div>
 
             <div className="p-4 rounded border border-[var(--alpha-8)] bg-card">
-              <p className="text-sm text-muted-foreground mb-2">Payload</p>
+              <p className="text-sm text-muted-foreground mb-2">{t('realtime.payload')}</p>
               <pre className="text-sm text-foreground font-mono whitespace-pre-wrap overflow-auto">
                 {JSON.stringify(selectedMessage.payload, null, 2)}
               </pre>
@@ -121,7 +123,7 @@ export default function RealtimeMessagesPage() {
         className="min-w-[800px]"
         leftContent={
           <div className="flex flex-1 items-center overflow-clip gap-1">
-            <h1 className="shrink-0 text-base font-medium leading-7 text-foreground">Messages</h1>
+            <h1 className="shrink-0 text-base font-medium leading-7 text-foreground">{t('realtime.messages')}</h1>
             <div className="flex h-5 w-5 shrink-0 items-center justify-center">
               <div className="h-5 w-px bg-[var(--alpha-8)]" />
             </div>
@@ -139,7 +141,7 @@ export default function RealtimeMessagesPage() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" align="center">
-                  <p>{isRefreshing ? 'Refreshing...' : 'Refresh'}</p>
+                  <p>{isRefreshing ? t('common.refreshing') : t('common.refresh')}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -148,7 +150,7 @@ export default function RealtimeMessagesPage() {
         searchValue={searchQuery}
         onSearchChange={handleSearchChange}
         searchDebounceTime={300}
-        searchPlaceholder="Search message"
+        searchPlaceholder={t('realtime.search_messages')}
       />
 
       {/* Scrollable Content */}
@@ -167,12 +169,12 @@ export default function RealtimeMessagesPage() {
           <div className="mx-auto max-w-[1024px] w-4/5">
             <div className="flex items-center h-8 text-sm text-muted-foreground">
               <div className="w-[30px] shrink-0" />
-              <div className="flex-1 py-1.5 px-2.5">Event</div>
-              <div className="flex-1 py-1.5 px-2.5">Channel</div>
-              <div className="w-[80px] shrink-0 py-1.5 px-2.5">Sender</div>
+              <div className="flex-1 py-1.5 px-2.5">{t('realtime.event')}</div>
+              <div className="flex-1 py-1.5 px-2.5">{t('common.channel')}</div>
+              <div className="w-[80px] shrink-0 py-1.5 px-2.5">{t('common.sender')}</div>
               <div className="w-[100px] shrink-0 py-1.5 px-2.5">WebSockets</div>
               <div className="w-[100px] shrink-0 py-1.5 px-2.5">Webhooks</div>
-              <div className="flex-1 py-1.5 px-2.5">Sent At</div>
+              <div className="flex-1 py-1.5 px-2.5">{t('realtime.sent_at')}</div>
             </div>
           </div>
         </div>
@@ -203,7 +205,7 @@ export default function RealtimeMessagesPage() {
           <div className="absolute inset-0 bg-[rgb(var(--semantic-1))] flex items-center justify-center z-50">
             <div className="flex items-center gap-1">
               <div className="w-5 h-5 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm text-muted-foreground">Loading</span>
+              <span className="text-sm text-muted-foreground">{t('common.loading')}</span>
             </div>
           </div>
         )}
@@ -218,7 +220,7 @@ export default function RealtimeMessagesPage() {
             onPageChange={setMessagesPage}
             totalRecords={messagesTotalCount}
             pageSize={messagesPageSize}
-            recordLabel="messages"
+            recordLabel={t('realtime.messages')}
           />
         </div>
       )}

@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, ChevronUp, ChevronDown, ChevronsUpDown, Settings } from 'lucide-react';
 import { useAIConfigs } from '../hooks/useAIConfigs';
 import { useAIRemainingCredits } from '../hooks/useAIUsage';
@@ -17,6 +18,7 @@ import { GatewayConfigDialog, ModelRow } from '../components';
 import type { AIModelSchema } from '@insforge/shared-schemas';
 
 export default function AIPage() {
+  const { t } = useTranslation();
   const {
     allAvailableModels,
     configurationOptions,
@@ -114,9 +116,9 @@ export default function AIPage() {
         const config = configurationMap.get(model.modelId);
         if (config) {
           const shouldDelete = await confirm({
-            title: 'Disable AI Model',
-            description: `Are you sure you want to disable ${model.modelId.split('/')[1]}? Usage history will be preserved.`,
-            confirmText: 'Disable',
+            title: t('ai.disable_model'),
+            description: t('ai.disable_confirm', { name: model.modelId.split('/')[1] }),
+            confirmText: t('ai.disable'),
             destructive: true,
           });
           if (shouldDelete) {
@@ -156,11 +158,12 @@ export default function AIPage() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-medium text-foreground leading-8">Model Gateway</h1>
+                <h1 className="text-2xl font-medium text-foreground leading-8">{t('ai.gateway')}</h1>
                 {credits?.remaining && (
                   <span className="text-sm font-normal text-primary mt-[2.5px]">
-                    {formatCredits(credits.remaining)} credit{credits.remaining !== 1 ? 's' : ''}{' '}
-                    left
+                    {credits.remaining === 1 
+                      ? t('ai.credit_left') 
+                      : t('ai.credits_left', { count: formatCredits(credits.remaining) })}
                   </span>
                 )}
               </div>
@@ -170,11 +173,11 @@ export default function AIPage() {
                 className="h-9 rounded px-2 text-foreground"
               >
                 <Settings className="h-5 w-5 stroke-[1.7]" />
-                <span className="px-1">Gateway credentials</span>
+                <span className="px-1">{t('ai.credentials')}</span>
               </Button>
             </div>
             <p className="text-sm leading-5 text-muted-foreground">
-              Your models are ready — build LLM-powered features or add more integrations.
+              {t('ai.ready_desc')}
             </p>
           </div>
 
@@ -206,15 +209,14 @@ export default function AIPage() {
             </div>
           ) : modelsForActiveProvider.length === 0 ? (
             <div className="flex items-center justify-center h-64 text-muted-foreground">
-              No models available for{' '}
-              {providers.find((p) => p.id === activeTab)?.displayName || activeTab}
+              {t('ai.no_models', { provider: providers.find((p) => p.id === activeTab)?.displayName || activeTab })}
             </div>
           ) : (
             <div className="bg-card border border-[var(--alpha-8)] rounded py-2 flex flex-col">
               {/* Table Header - Fixed */}
               <div className="grid grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_1fr_1fr] gap-x-2.5 h-8 items-center text-sm leading-5 text-muted-foreground px-4 border-b border-[var(--alpha-8)] shrink-0">
-                <div>Model</div>
-                <div>Input</div>
+                <div>{t('ai.model')}</div>
+                <div>{t('ai.input')}</div>
                 <button
                   onClick={() => handleSort('inputPrice')}
                   className="group flex items-center gap-1 hover:text-foreground transition-colors"
@@ -226,10 +228,10 @@ export default function AIPage() {
                       : 'none'
                   }
                 >
-                  Input Price
+                  {t('ai.input_price')}
                   <SortIndicator field="inputPrice" />
                 </button>
-                <div>Output</div>
+                <div>{t('ai.output')}</div>
                 <button
                   onClick={() => handleSort('outputPrice')}
                   className="group flex items-center gap-1 hover:text-foreground transition-colors"
@@ -241,7 +243,7 @@ export default function AIPage() {
                       : 'none'
                   }
                 >
-                  Output Price
+                  {t('ai.output_price')}
                   <SortIndicator field="outputPrice" />
                 </button>
                 <button
@@ -255,7 +257,7 @@ export default function AIPage() {
                       : 'none'
                   }
                 >
-                  Requests
+                  {t('ai.requests')}
                   <SortIndicator field="requests" />
                 </button>
               </div>

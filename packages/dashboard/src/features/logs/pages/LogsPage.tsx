@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
 import { useLogs } from '../hooks/useLogs';
@@ -15,6 +16,7 @@ import { LogSchema } from '@insforge/shared-schemas';
 import { usePageSize } from '../../../lib/hooks/usePageSize';
 
 export default function LogsPage() {
+  const { t } = useTranslation();
   const { source = 'insforge.logs' } = useParams<{ source?: string }>();
   const [selectedLog, setSelectedLog] = useState<LogSchema | null>(null);
   const { pageSize, pageSizeOptions, onPageSizeChange: handlePageSizeChange } = usePageSize('logs');
@@ -59,7 +61,7 @@ export default function LogsPage() {
     () => [
       {
         key: 'timestamp',
-        name: 'Time',
+        name: t('logs.time'),
         width: '240px',
         renderCell: ({ row }) => (
           <p className="truncate text-[13px] font-normal leading-[18px] text-[rgb(var(--foreground))]">
@@ -69,7 +71,7 @@ export default function LogsPage() {
       },
       {
         key: 'severity',
-        name: 'Type',
+        name: t('logs.type'),
         width: '160px',
         renderCell: ({ row }) => (
           <SeverityBadge severity={getSeverity(row as unknown as LogSchema)} />
@@ -77,7 +79,7 @@ export default function LogsPage() {
       },
       {
         key: 'event_message',
-        name: 'Definition',
+        name: t('logs.definition'),
         width: selectedLog ? '1fr' : 'minmax(400px, 1fr)',
         minWidth: 300,
         renderCell: ({ row }) => {
@@ -104,7 +106,7 @@ export default function LogsPage() {
         title={source}
         searchValue={logsSearchQuery}
         onSearchChange={setLogsSearchQuery}
-        searchPlaceholder="Search logs"
+        searchPlaceholder={t('logs.search')}
         rightActions={
           <SeverityFilterDropdown value={severityFilter} onChange={handleSeverityChange} />
         }
@@ -114,11 +116,11 @@ export default function LogsPage() {
         {logsError ? (
           <div className="flex h-full items-center justify-center">
             <EmptyState
-              title="Error loading logs"
+              title={t('logs.error_loading')}
               description={
                 logsError instanceof Error
                   ? logsError.message
-                  : 'Failed to load logs. Please refresh or contact support.'
+                  : t('logs.error_desc')
               }
             />
           </div>
@@ -149,7 +151,7 @@ export default function LogsPage() {
               )
             }
             emptyState={
-              <div className="text-[13px] text-muted-foreground">No logs match your filters</div>
+              <div className="text-[13px] text-muted-foreground">{t('logs.no_match')}</div>
             }
           />
         )}

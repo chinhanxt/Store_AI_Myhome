@@ -1,4 +1,5 @@
 import './styles.css';
+import './lib/i18n';
 
 export { InsForgeDashboard } from './app/InsforgeDashboard';
 export { DashboardModalProvider, useDashboardModal } from './modals/DashboardModalContext';

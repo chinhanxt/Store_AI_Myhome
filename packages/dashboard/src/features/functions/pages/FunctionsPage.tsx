@@ -4,6 +4,7 @@ import FunctionEmptyState from '../components/FunctionEmptyState';
 import { useFunctions } from '../hooks/useFunctions';
 import { useToast } from '../../../lib/hooks/useToast';
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import RefreshIcon from '../../../assets/icons/refresh.svg?react';
 import {
   Button,
@@ -20,6 +21,7 @@ const MAX_FUNCTION_FILE_SIZE_BYTES = 1024 * 1024;
 const ALLOWED_FUNCTION_FILE_EXTENSIONS = ['.ts', '.js', '.tsx', '.jsx'];
 
 export default function FunctionsPage() {
+  const { t } = useTranslation();
   const toastShownRef = useRef(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -76,7 +78,7 @@ export default function FunctionsPage() {
   useEffect(() => {
     if (!isRuntimeAvailable && !toastShownRef.current) {
       toastShownRef.current = true;
-      showToast('Function container is unhealthy.', 'error');
+      showToast(t('functions.unhealthy'), 'error');
     }
   }, [isRuntimeAvailable, showToast]);
 
@@ -108,10 +110,10 @@ export default function FunctionsPage() {
 
       try {
         const confirmed = await confirm({
-          title: 'Delete Function',
-          description: `Are you sure you want to delete the function "${name}"? This action cannot be undone.`,
-          confirmText: 'Delete',
-          cancelText: 'Cancel',
+          title: t('functions.delete'),
+          description: t('functions.delete_confirm', { name }),
+          confirmText: t('common.delete'),
+          cancelText: t('common.cancel'),
           destructive: true,
         });
 
@@ -189,13 +191,13 @@ export default function FunctionsPage() {
           );
 
           if (!matchedExtension) {
-            showToast('Invalid file type. Please upload a .ts, .js, .tsx, or .jsx file.', 'error');
+            showToast(t('functions.invalid_type'), 'error');
             return;
           }
 
           if (file.size > MAX_FUNCTION_FILE_SIZE_BYTES) {
             showToast(
-              'Function file is too large. Please upload a file smaller than 1 MB.',
+              t('functions.too_large'),
               'error'
             );
             return;
@@ -206,7 +208,7 @@ export default function FunctionsPage() {
           setIsEditingCode(true);
         } catch (error) {
           console.error('Failed to read function file', error);
-          showToast('Failed to read function file', 'error');
+          showToast(t('functions.read_failed'), 'error');
         } finally {
           // reset input so same file can be selected again
           event.target.value = '';
@@ -261,7 +263,7 @@ export default function FunctionsPage() {
               aria-label="Upload function file"
               disabled={isMutatingFunction}
               className="h-8 w-8 rounded p-1.5 text-muted-foreground hover:bg-[var(--alpha-4)] active:bg-[var(--alpha-8)]"
-              title="Upload function file"
+              title={t('functions.upload')}
             >
               <Upload className="h-4 w-4" />
             </Button>
@@ -271,7 +273,7 @@ export default function FunctionsPage() {
               onClick={() => handleStartEditCode(selectedFunction.code)}
               aria-label="Edit function code"
               className="h-8 w-8 rounded p-1.5 text-muted-foreground hover:bg-[var(--alpha-4)] active:bg-[var(--alpha-8)]"
-              title="Edit function code"
+              title={t('functions.edit')}
               disabled={isMutatingFunction}
             >
               <Edit3 className="h-4 w-4" />
@@ -284,7 +286,7 @@ export default function FunctionsPage() {
               }
               aria-label="Delete function"
               className="h-8 w-8 rounded p-1.5 text-destructive hover:bg-[var(--alpha-4)] active:bg-[var(--alpha-8)]"
-              title="Delete function"
+              title={t('functions.delete')}
               disabled={isMutatingFunction}
             >
               <Trash2 className="h-4 w-4" />
@@ -302,7 +304,7 @@ export default function FunctionsPage() {
                   disabled={isMutatingFunction}
                   className="h-8 px-2"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button
                   size="sm"
@@ -310,7 +312,7 @@ export default function FunctionsPage() {
                   disabled={isMutatingFunction}
                   className="h-8 px-2"
                 >
-                  {isUpdating ? 'Saving…' : 'Save'}
+                  {isUpdating ? t('functions.saving') : t('common.save')}
                 </Button>
               </div>
               <div className="flex-1 min-h-0">
@@ -339,7 +341,7 @@ export default function FunctionsPage() {
         leftContent={
           <div className="flex flex-1 items-center overflow-clip">
             <h1 className="shrink-0 text-base font-medium leading-7 text-foreground">
-              Edge Functions
+              {t('functions.title')}
             </h1>
             <div className="flex h-5 w-5 shrink-0 items-center justify-center">
               <div className="h-5 w-px bg-[var(--alpha-8)]" />
@@ -358,7 +360,7 @@ export default function FunctionsPage() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" align="center">
-                  <p>{isRefreshing ? 'Refreshing...' : 'Refresh'}</p>
+                  <p>{isRefreshing ? t('database.refreshing') : t('common.refresh')}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -367,7 +369,7 @@ export default function FunctionsPage() {
         searchValue={searchQuery}
         onSearchChange={handleSearchChange}
         searchDebounceTime={300}
-        searchPlaceholder="Search functions"
+        searchPlaceholder={t('functions.search')}
       />
 
       {/* Scrollable Content */}
@@ -384,10 +386,10 @@ export default function FunctionsPage() {
           className={`sticky top-0 z-10 bg-[rgb(var(--semantic-1))] px-3 ${isScrolled ? 'border-b border-[var(--alpha-8)]' : ''}`}
         >
           <div className="flex items-center h-8 pl-2 text-sm text-muted-foreground">
-            <div className="flex-[1.5] py-1.5 px-2.5">Name</div>
-            <div className="flex-[3] py-1.5 px-2.5">URL</div>
-            <div className="flex-[1.5] py-1.5 px-2.5">Created</div>
-            <div className="flex-1 py-1.5 px-2.5">Last Update</div>
+            <div className="flex-[1.5] py-1.5 px-2.5">{t('functions.name')}</div>
+            <div className="flex-[3] py-1.5 px-2.5">{t('functions.url')}</div>
+            <div className="flex-[1.5] py-1.5 px-2.5">{t('functions.created')}</div>
+            <div className="flex-1 py-1.5 px-2.5">{t('functions.last_update')}</div>
           </div>
         </div>
 
